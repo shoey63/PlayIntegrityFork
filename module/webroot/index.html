@@ -5,68 +5,102 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="color-scheme" content="dark light" />
 <title>Play Integrity Fork</title>
+<link rel="stylesheet" type="text/css" href="/internal/insets.css" />
+<link rel="stylesheet" type="text/css" href="/internal/colors.css" />
 <style>
   :root{
-    --bg:#000; --surface:#111114; --surface2:#1a1a20; --line:#26262e;
-    --text:#eaeaef; --muted:#9a9aa6; --accent:#4d9fff; --accent-soft:#7cc4ff;
-    --ok:#39d98a; --warn:#ffcc66; --err:#ff6b6b; --r:16px;
+    --top-inset:var(--window-inset-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));
+    --bottom-inset:var(--window-inset-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
+    --left-inset:var(--window-inset-left,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));
+    --right-inset:var(--window-inset-right,var(--safe-area-inset-right,env(safe-area-inset-right,0px)));
+
+    /* Monet Material 3 tokens with dark fallbacks */
+    --ui-bg:var(--background,#000);
+    --ui-surface:var(--surfaceContainer,#111114);
+    --ui-surface2:var(--surfaceContainerHigh,#1a1a20);
+    --ui-line:var(--outlineVariant,#26262e);
+    --ui-text:var(--onSurface,var(--onBackground,#eaeaef));
+    --ui-muted:var(--onSurfaceVariant,#9a9aa6);
+    --ui-accent:var(--primary,#4d9fff);
+    --ui-on-accent:var(--onPrimary,#03121f);
+    --ui-accent-soft:var(--primary,#7cc4ff);
+    --ui-ok:#39d98a; --ui-warn:#ffcc66; --ui-err:var(--error,#ff6b6b); --r:16px;
   }
 
-  /* system light, unless the user forced dark */
+  /* system light fallbacks (Monet still takes precedence if provided) */
   @media (prefers-color-scheme:light){
-    :root:not([data-theme="dark"]){ --bg:#f5f5f8; --surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
-      --text:#16161a; --muted:#65656f; --accent:#0a6cff; --accent-soft:#0a6cff; }
+    :root:not([data-theme]){
+      --ui-bg:var(--background,#f5f5f8);
+      --ui-surface:var(--surfaceContainer,#fff);
+      --ui-surface2:var(--surfaceContainerHigh,#eeeef2);
+      --ui-line:var(--outlineVariant,#e3e3ea);
+      --ui-text:var(--onSurface,var(--onBackground,#16161a));
+      --ui-muted:var(--onSurfaceVariant,#65656f);
+      --ui-accent:var(--primary,#0a6cff);
+      --ui-on-accent:var(--onPrimary,#fff);
+      --ui-accent-soft:var(--primary,#0a6cff);
+      --ui-ok:#1b8a5a; --ui-warn:#b4690e; --ui-err:var(--error,#c62828);
+    }
   }
 
-  /* manual override */
-  :root[data-theme="light"]{ --bg:#f5f5f8; --surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
-    --text:#16161a; --muted:#65656f; --accent:#0a6cff; --accent-soft:#0a6cff; }
+  /* manual overrides (bypass Monet tokens) */
+  :root[data-theme="dark"]{
+    --ui-bg:#000; --ui-surface:#111114; --ui-surface2:#1a1a20; --ui-line:#26262e;
+    --ui-text:#eaeaef; --ui-muted:#9a9aa6; --ui-accent:#4d9fff; --ui-on-accent:#03121f;
+    --ui-accent-soft:#7cc4ff; --ui-ok:#39d98a; --ui-warn:#ffcc66; --ui-err:#ff6b6b;
+  }
+  :root[data-theme="light"]{
+    --ui-bg:#f5f5f8; --ui-surface:#fff; --ui-surface2:#eeeef2; --ui-line:#e3e3ea;
+    --ui-text:#16161a; --ui-muted:#65656f; --ui-accent:#0a6cff; --ui-on-accent:#fff;
+    --ui-accent-soft:#0a6cff; --ui-ok:#1b8a5a; --ui-warn:#b4690e; --ui-err:#c62828;
+  }
+
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
-    background:var(--bg); color:var(--text);
+    background:var(--ui-bg); color:var(--ui-text);
     font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif; line-height:1.45;
-    padding:max(env(safe-area-inset-top),14px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    padding:calc(14px + var(--top-inset)) calc(16px + var(--right-inset)) calc(24px + var(--bottom-inset)) calc(16px + var(--left-inset));
     -webkit-tap-highlight-color:transparent;
   }
   .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
   header{display:flex;align-items:center;gap:12px;padding:2px}
   header svg{width:30px;height:30px;flex:0 0 auto}
   header h1{font-size:1.15rem;margin:0;font-weight:650}
-  header .sub{font-size:.72rem;color:var(--muted);margin-top:1px}
+  header .sub{font-size:.72rem;color:var(--ui-muted);margin-top:1px}
   .grow{flex:1}
-  .ic{background:none;border:none;color:var(--muted);font-size:1.35rem;cursor:pointer;padding:6px;border-radius:10px}
-  .ic:active{background:var(--surface2)}
+  .ic{background:none;border:none;color:var(--ui-muted);font-size:1.35rem;cursor:pointer;padding:6px;border-radius:10px}
+  .ic:active{background:var(--ui-surface2)}
 
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--r);padding:16px}
 
   /* status */
   .stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-  .stat-top .lbl{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
-  .badge{font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
-  .badge.custom{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
-  .badge.canary{color:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
-  .fp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;word-break:break-all;color:var(--text)}
-  .meta{margin-top:8px;font-size:.76rem;color:var(--muted)}
-  .dates{margin-top:8px;font-size:.76rem;color:var(--muted)}
+  .stat-top .lbl{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ui-muted)}
+  .badge{font-size:.72rem;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid var(--ui-line);color:var(--ui-muted)}
+  .badge.custom{color:var(--ui-ok);border-color:color-mix(in srgb,var(--ui-ok) 40%,transparent)}
+  .badge.canary{color:var(--ui-accent-soft);border-color:color-mix(in srgb,var(--ui-accent) 40%,transparent)}
+  .fp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;word-break:break-all;color:var(--ui-text)}
+  .meta{margin-top:8px;font-size:.76rem;color:var(--ui-muted)}
+  .dates{margin-top:8px;font-size:.76rem;color:var(--ui-muted)}
 
   /* segmented mode switch */
-  .seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
-  .seg button{flex:1;border:none;background:none;color:var(--muted);font-size:.9rem;font-weight:600;
+  .seg{display:flex;background:var(--ui-surface2);border-radius:12px;padding:4px;gap:4px}
+  .seg button{flex:1;border:none;background:none;color:var(--ui-muted);font-size:.9rem;font-weight:600;
     padding:11px;border-radius:9px;cursor:pointer;transition:.15s}
-  .seg button.on{background:var(--accent);color:#03121f}
+  .seg button.on{background:var(--ui-accent);color:var(--ui-on-accent)}
   .seg button:active{transform:scale(.98)}
-  .hint{font-size:.75rem;color:var(--muted);margin:10px 2px 0}
+  .hint{font-size:.75rem;color:var(--ui-muted);margin:10px 2px 0}
   .util{display:flex;gap:10px;margin-top:14px}
-  .util button{flex:1;background:var(--surface2);border:1px solid var(--line);color:var(--text);
+  .util button{flex:1;background:var(--ui-surface2);border:1px solid var(--ui-line);color:var(--ui-text);
     font-size:.84rem;font-weight:600;padding:10px;border-radius:11px;cursor:pointer}
   .util button:active{transform:scale(.98)}
-  .util button.primary{background:var(--accent);color:#03121f;border-color:var(--accent)}
+  .util button.primary{background:var(--ui-accent);color:var(--ui-on-accent);border-color:var(--ui-accent)}
   button:disabled{opacity:.5;pointer-events:none}
 
   /* import */
   .import-flag{padding:6px 2px;margin:10px 0 4px}
-  .input-base{width:100%;background:var(--surface2);border:1px solid var(--line);color:var(--text);padding:10px;border-radius:11px}
+  .input-base{width:100%;background:var(--ui-surface2);border:1px solid var(--ui-line);color:var(--ui-text);padding:10px;border-radius:11px}
   .browse-btn{font-size:.85rem;font-weight:600;cursor:pointer;margin-bottom:15px}
   .custom-input{font-family:monospace;font-size:.8rem;margin-bottom:10px}
   .mt-0{margin-top:0}
@@ -74,62 +108,62 @@
 
   /* advanced */
   details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;
-    font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+    font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--ui-muted)}
   details>summary::-webkit-details-marker{display:none}
   details>summary .chev{transition:.2s}
   details[open]>summary .chev{transform:rotate(180deg)}
   .flags{display:flex;flex-direction:column;gap:1px;margin-top:14px}
   .flag{display:flex;align-items:center;gap:12px;padding:11px 2px;font-size:.9rem;cursor:pointer}
-  .flag+.flag{border-top:1px solid var(--line)}
+  .flag+.flag{border-top:1px solid var(--ui-line)}
   .flag>span:not(.sw){flex:1}
   .sw{position:relative;width:46px;height:27px;flex:0 0 auto;cursor:pointer}
   .sw input{display:none}
-  .sw i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
-  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}
-  .sw input:checked + i{background:var(--accent)}
-  .sw input:checked + i::after{transform:translateX(19px)}
-  .border-top{border-top:1px solid var(--line)}
-  #verboseSelect{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;outline:none}
+  .sw i{position:absolute;inset:0;background:var(--ui-line);border-radius:999px;transition:.2s}
+  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--ui-muted);transition:.2s}
+  .sw input:checked + i{background:var(--ui-accent)}
+  .sw input:checked + i::after{background:var(--ui-on-accent);transform:translateX(19px)}
+  .border-top{border-top:1px solid var(--ui-line)}
+  #verboseSelect{background:var(--ui-surface2);color:var(--ui-text);border:1px solid var(--ui-line);border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;outline:none}
 
   /* output */
-  #term{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:12px;
+  #term{background:var(--ui-bg);border:1px solid var(--ui-line);border-radius:12px;padding:11px;margin-top:12px;
     font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;line-height:1.5;white-space:pre-wrap;
-    word-break:break-word;max-height:200px;overflow:auto;color:var(--accent-soft)}
-  #term .e{color:var(--err)} #term .g{color:var(--ok)} #term .w{color:var(--warn)} #term .m{color:var(--muted)}
+    word-break:break-word;max-height:200px;overflow:auto;color:var(--ui-accent-soft)}
+  #term .e{color:var(--ui-err)} #term .g{color:var(--ui-ok)} #term .w{color:var(--ui-warn)} #term .m{color:var(--ui-muted)}
   .out-ctrl{display:flex;align-items:center;gap:6px}
-  #termExpand{display:none;background:none;border:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;padding:2px 6px;border-radius:8px}
-  #termExpand:active{background:var(--surface2)}
+  #termExpand{display:none;background:none;border:none;color:var(--ui-muted);font-size:1rem;line-height:1;cursor:pointer;padding:2px 6px;border-radius:8px}
+  #termExpand:active{background:var(--ui-surface2)}
   #outBox[open] #termExpand{display:inline-block}
-  #outCard.term-fs{position:fixed;inset:0;z-index:90;border-radius:0;border:none;padding:max(env(safe-area-inset-top),14px) 16px max(env(safe-area-inset-bottom),16px)}
-  #outCard.term-fs #term{position:fixed;top:calc(max(env(safe-area-inset-top),14px) + 42px);left:16px;right:16px;bottom:max(env(safe-area-inset-bottom),16px);margin:0;max-height:none;overflow:auto;overscroll-behavior:contain;touch-action:auto;user-select:text;z-index:91}
+  #outCard.term-fs{position:fixed;inset:0;z-index:90;border-radius:0;border:none;padding:calc(14px + var(--top-inset)) calc(16px + var(--right-inset)) calc(16px + var(--bottom-inset)) calc(16px + var(--left-inset))}
+  #outCard.term-fs #term{position:fixed;top:calc(var(--top-inset) + 56px);left:calc(16px + var(--left-inset));right:calc(16px + var(--right-inset));bottom:calc(16px + var(--bottom-inset));margin:0;max-height:none;overflow:auto;overscroll-behavior:contain;touch-action:auto;user-select:text;z-index:91}
   #outCard.term-fs .chev{display:none}
   .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;
     border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-left:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
 
-  /* modal editor */
-  .modal-backdrop{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;background:rgba(0,0,0,.75);display:none;align-items:stretch;justify-content:center;padding:max(env(safe-area-inset-top),14px) 16px max(env(safe-area-inset-bottom),16px);z-index:100;overscroll-behavior:contain;touch-action:auto}
+  /* modal editor & picker */
+  .modal-backdrop{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;background:rgba(0,0,0,.75);display:none;align-items:stretch;justify-content:center;padding:calc(14px + var(--top-inset)) calc(16px + var(--right-inset)) calc(16px + var(--bottom-inset)) calc(16px + var(--left-inset));z-index:100;overscroll-behavior:contain;touch-action:auto}
   .modal-backdrop.open{display:flex}
-  .modal-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:600px;height:100%;max-height:100%;display:flex;flex-direction:column;padding:14px;touch-action:auto}
+  .modal-card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--r);width:100%;max-width:600px;height:100%;max-height:100%;display:flex;flex-direction:column;padding:14px;touch-action:auto}
   .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .modal-head .lbl{font-size:.78rem;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--text)}
-  .modal-area{user-select:text;flex:1;min-height:0;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.45;resize:none;outline:none;white-space:pre;overflow:auto;overscroll-behavior:contain}
+  .modal-head .lbl{font-size:.78rem;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--ui-text)}
+  .modal-area{user-select:text;flex:1;min-height:0;width:100%;background:var(--ui-bg);color:var(--ui-text);border:1px solid var(--ui-line);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.45;resize:none;outline:none;white-space:pre;overflow:auto;overscroll-behavior:contain}
   #confirmModal{align-items:center}
-  .confirm-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:340px;padding:16px;touch-action:auto}
-  .confirm-msg{font-size:.92rem;color:var(--text);margin-bottom:14px}
+  .confirm-card{background:var(--ui-surface);border:1px solid var(--ui-line);border-radius:var(--r);width:100%;max-width:340px;padding:16px;touch-action:auto}
+  .confirm-msg{font-size:.92rem;color:var(--ui-text);margin-bottom:14px}
   .picker-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-top:4px}
-  .picker-item{width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;cursor:pointer;word-break:break-all}
-  .picker-item:active{background:var(--surface2)}
-  .picker-item.dir{color:var(--accent-soft);font-weight:600}
-  .picker-item.prop{border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--ok)}
-  .picker-item.other{color:var(--muted)}
+  .picker-item{width:100%;text-align:left;background:var(--ui-bg);border:1px solid var(--ui-line);color:var(--ui-text);padding:10px 12px;border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;cursor:pointer;word-break:break-all}
+  .picker-item:active{background:var(--ui-surface2)}
+  .picker-item.dir{color:var(--ui-accent-soft);font-weight:600}
+  .picker-item.prop{border-color:color-mix(in srgb,var(--ui-ok) 45%,transparent);color:var(--ui-ok)}
+  .picker-item.other{color:var(--ui-muted)}
 </style>
 </head>
 <body>
 
 <div class="wrap">
   <header>
-    <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6l8-4z" fill="var(--accent-soft)" opacity=".16"/><path d="M12 2l8 4v6c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6l8-4z" stroke="var(--accent-soft)" stroke-width="1.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="var(--accent-soft)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l8 4v6c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6l8-4z" fill="var(--ui-accent-soft)" opacity=".16"/><path d="M12 2l8 4v6c0 4.4-3.1 8.2-8 10-4.9-1.8-8-5.6-8-10V6l8-4z" stroke="var(--ui-accent-soft)" stroke-width="1.5"/><path d="M8.5 12.2l2.4 2.4 4.6-4.8" stroke="var(--ui-accent-soft)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <div>
       <h1>Play Integrity Fork</h1>
       <div class="sub" id="ver"></div>
@@ -168,12 +202,12 @@
       </label>
 
       <div class="hint" style="margin:10px 0">Select a local .prop/.json/.txt file from storage:</div>
-      <button onclick="openFilePicker()" class="input-base browse-btn">Browse Local Storage...</button>
+      <button id="browseBtn" class="input-base browse-btn">Browse Local Storage...</button>
 
       <div class="hint" style="margin:0 0 10px">Or download a .prop file via URL:</div>
       <input type="text" id="customPrintInput" placeholder="https://..." class="input-base custom-input">
       <div class="util mt-0">
-        <button onclick="submitCustomUrl()">Apply From URL</button>
+        <button id="applyUrlBtn">Apply From URL</button>
       </div>
     </details>
   </div>
@@ -208,11 +242,11 @@
       </div>
 
       <div class="util mt-0">
-        <button onclick="deletePropFile()">Remove</button>
-        <button onclick="openPropEditor()">Manual Edit</button>
+        <button id="removePropBtn">Remove</button>
+        <button id="manualEditBtn">Manual Edit</button>
       </div>
       <div class="util mt-10">
-        <button onclick="savePifLog()">Save PIF Logcat</button>
+        <button id="saveLogBtn">Save PIF Logcat</button>
       </div>
     </details>
   </div>
@@ -229,12 +263,12 @@
   <div class="modal-card">
     <div class="modal-head">
       <span class="lbl">custom.pif.prop</span>
-      <button class="ic" onclick="closePropEditor()" title="Close">✕</button>
+      <button class="ic" id="editorClose" title="Close">✕</button>
     </div>
     <textarea id="propEditorArea" class="modal-area" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div class="util">
-      <button onclick="closePropEditor()">Cancel</button>
-      <button class="primary" onclick="savePropEditor()">Save</button>
+      <button id="editorCancel">Cancel</button>
+      <button class="primary" id="editorSave">Save</button>
     </div>
   </div>
 </div>
@@ -253,18 +287,20 @@
   <div class="modal-card">
     <div class="modal-head">
       <span class="lbl" id="pickerPath">/sdcard/Download</span>
-      <button class="ic" onclick="closeFilePicker()" title="Close">✕</button>
+      <button class="ic" id="pickerClose" title="Close">✕</button>
     </div>
     <div id="pickerList" class="picker-list"></div>
     <div class="util">
-      <button onclick="openFilePicker('/sdcard/Download')">Download</button>
-      <button onclick="openFilePicker('/sdcard')">/sdcard</button>
-      <button onclick="closeFilePicker()">Cancel</button>
+      <button id="pickerDownload">Download</button>
+      <button id="pickerSdcard">/sdcard</button>
+      <button id="pickerCancel">Cancel</button>
     </div>
   </div>
 </div>
 
-<script>
+<script type="module">
+import { exec, spawn, toast, isKsuWebui } from "./kernelsu.js";
+
 const MODID="playintegrityfix";
 const MOD="/data/adb/modules/"+MODID;
 const CFG=MOD+"/custom.pif.prop";
@@ -277,74 +313,80 @@ const LABEL={spoofBuild:"Spoof Build",spoofProps:"Spoof Props",spoofProvider:"Sp
 
 const $=s=>document.querySelector(s);
 const term=$("#term");
+const shQ=s=>"'"+String(s).replace(/'/g,"'\\''")+"'";
 
-function log(m,c){const atB=term.scrollHeight-term.scrollTop-term.clientHeight<40;const s=document.createElement("span");if(c)s.className=c;s.textContent=m+"\n";term.appendChild(s);if(atB)term.scrollTop=term.scrollHeight;}
+function log(m,c){
+  const atB=term.scrollHeight-term.scrollTop-term.clientHeight<40;
+  const s=document.createElement("span");
+  if(c)s.className=c;
+  s.textContent=m+"\n";
+  term.appendChild(s);
+  if(atB)term.scrollTop=term.scrollHeight;
+}
 
-function exec(cmd,opts){
-  return new Promise((res,rej)=>{
-    if(typeof ksu==="undefined"||!ksu.exec){rej(new Error("Root bridge (ksu.exec) unavailable"));return;}
-    const cb="__cb_"+Date.now()+"_"+Math.floor(performance.now()*1000%1e6);
-    window[cb]=(e,o,r)=>{delete window[cb];res({errno:Number(e)||0,stdout:o||"",stderr:r||""});};
-    try{ksu.exec(cmd,JSON.stringify(opts||{}),cb);}catch(err){delete window[cb];rej(err);}
+// Non-blocking stream via kernelsu-alt spawn(), falling back to exec() if spawn is unavailable
+function runStream(cmd,args,onLine){
+  return new Promise((resolve,reject)=>{
+    if(typeof globalThis.ksu?.spawn!=="function"){
+      const full=[cmd,...args].map(shQ).join(" ");
+      exec(`${full} 2>&1`).then(r=>{
+        (r.stdout||"").replace(/\n$/,"").split("\n").filter(Boolean).forEach(onLine);
+        resolve({errno:r.errno});
+      },reject);
+      return;
+    }
+    const child=spawn(cmd,args);
+    const emit=chunk=>{
+      const text=String(chunk??"").replace(/\r?\n$/,"");
+      if(!text)return;
+      text.split(/\r?\n/).forEach(onLine);
+    };
+    child.stdout.on("data",emit);
+    child.stderr.on("data",emit);
+    child.on("exit",code=>resolve({errno:Number(code)||0}));
+    child.on("error",err=>reject(err));
   });
 }
 
-async function execStream(cmd,onLine){
-  const id=Date.now()+"_"+Math.floor(Math.random()*1e6);
-  const s=await exec(`D=/tmp; [ -d "$D" ] && [ -w "$D" ] || D=/data/local/tmp; F="$D/.pif_${id}"; : >"$F.log"; ( ( ${cmd} ) >"$F.log" 2>&1; echo $? >"$F.rc" ) </dev/null >/dev/null 2>&1 & printf '%s' "$F"`);
-  const f=(s.stdout||"").trim();
-  if(!f){
-    const r=await exec(`${cmd} 2>&1`);
-    (r.stdout||"").replace(/\n$/,"").split("\n").forEach(onLine);
-    return r;
-  }
-  let seen=0,rc=1;
-  try{
-    for(let i=0;i<480;i++){
-      const r=await exec(`rc=$(cat "${f}.rc" 2>/dev/null); n=$(wc -l < "${f}.log" 2>/dev/null | tr -d ' '); echo "__META__:\${n:-0}:\${rc}"; if [ -n "$rc" ]; then sed -n "$((${seen}+1)),\\$p" "${f}.log" 2>/dev/null; elif [ "\${n:-0}" -gt ${seen} ]; then sed -n "$((${seen}+1)),\${n}p" "${f}.log" 2>/dev/null; fi`);
-      const out=r.stdout||"",nl=out.indexOf("\n");
-      const m=(nl<0?out:out.slice(0,nl)).match(/^__META__:(\d+):(.*)$/);
-      if(!m)break;
-      const n=parseInt(m[1],10)||0,done=m[2].trim();
-      const rest=nl<0?"":out.slice(nl+1).replace(/\n$/,"");
-      if(n>seen||(done!==""&&rest)){rest.split("\n").forEach(onLine);seen=n;}
-      if(done!==""){rc=parseInt(done,10)||0;break;}
-      await new Promise(res=>setTimeout(res,250));
-    }
-  }finally{await exec(`rm -f "${f}.log" "${f}.rc"`).catch(()=>{});}
-  return {errno:rc};
+function busy(b){
+  document.querySelectorAll("button").forEach(x=>x.disabled=b);
+  $("#refresh").disabled=false;
+  $("#termExpand").disabled=false;
 }
 
-function toast(m){try{if(typeof ksu!=="undefined"&&ksu.toast)ksu.toast(m);}catch(e){}}
-
-function busy(b){document.querySelectorAll("button").forEach(x=>x.disabled=b);$("#refresh").disabled=false;$("#termExpand").disabled=false;}
-
 async function readConfig(){
-  const r=await exec(`cat ${CFG} 2>/dev/null`);const map={};
+  const r=await exec(`cat ${CFG} 2>/dev/null`);
+  const map={};
   (r.stdout||"").split("\n").forEach(l=>{
     const t=l.trim();if(!t)return;
-    const commented=t.startsWith("#");const body=commented?t.replace(/^#+\s*/,""):t;
+    const commented=t.startsWith("#");
+    const body=commented?t.replace(/^#+\s*/,""):t;
     const i=body.indexOf("=");if(i<0)return;
     map[body.slice(0,i).trim()]={value:body.slice(i+1).split("#")[0].trim(),commented};
-  });return map;
+  });
+  return map;
 }
 const val=(m,k)=>m[k]?m[k].value:"";
 
 async function refresh(){
+  if(!isKsuWebui()){
+    $("#fp").textContent="Preview mode — KernelSU WebUI bridge unavailable.";
+    return;
+  }
   let map={},rand=false;
   try{map=await readConfig();}catch(e){log(e.message,"e");}
   try{rand=(await exec(`[ -f ${MARK_SKIPMATCH} ] && echo 1 || echo 0`)).stdout.trim()==="1";}catch(e){}
 
-  let skipAdd = false, skipDel = false, skipPersist = false;
-  try { skipAdd = (await exec(`[ -f ${MARK_SKIPADD} ] && echo 1 || echo 0`)).stdout.trim()==="1"; } catch(e){}
-  try { skipDel = (await exec(`[ -f ${MARK_SKIPDEL} ] && echo 1 || echo 0`)).stdout.trim()==="1"; } catch(e){}
-  try { skipPersist = (await exec(`[ -f ${MARK_SKIPPERSIST} ] && echo 1 || echo 0`)).stdout.trim()==="1"; } catch(e){}
-  $("#skipAddProp").checked = skipAdd;
-  $("#skipDelProp").checked = skipDel;
-  $("#skipPersistProp").checked = skipPersist;
+  let skipAdd=false,skipDel=false,skipPersist=false;
+  try{skipAdd=(await exec(`[ -f ${MARK_SKIPADD} ] && echo 1 || echo 0`)).stdout.trim()==="1";}catch(e){}
+  try{skipDel=(await exec(`[ -f ${MARK_SKIPDEL} ] && echo 1 || echo 0`)).stdout.trim()==="1";}catch(e){}
+  try{skipPersist=(await exec(`[ -f ${MARK_SKIPPERSIST} ] && echo 1 || echo 0`)).stdout.trim()==="1";}catch(e){}
+  $("#skipAddProp").checked=skipAdd;
+  $("#skipDelProp").checked=skipDel;
+  $("#skipPersistProp").checked=skipPersist;
 
-  const vLogs = map["verboseLogs"] ? map["verboseLogs"].value : "0";
-  $("#verboseSelect").value = vLogs;
+  const vLogs=map["verboseLogs"]?map["verboseLogs"].value:"0";
+  $("#verboseSelect").value=vLogs;
 
   const has=Object.keys(map).length>0;
   const fp=val(map,"FINGERPRINT");
@@ -361,10 +403,10 @@ async function refresh(){
   const api=apiTarget?"First API "+apiTarget.value:"";
   const patchTarget=map["*.security_patch"]||map["ro.build.version.security_patch"];
   const patch=patchTarget?(patchTarget.commented?"Patch Commented":"Patch "+patchTarget.value):"";
-  const releaseTest=await exec(`grep -oE 'Released:.*' ${CFG} | tr -d ':'`);
-  const release=releaseTest.stdout.trim()?releaseTest.stdout.trim():"";
-  const expiryTest=await exec(`grep -oE 'Estimated Expiry:.*' ${CFG} | tr -d ':'`);
-  const expiry=expiryTest.stdout.trim()?expiryTest.stdout.trim():"";
+  const releaseTest=await exec(`grep -oE 'Released:.*' ${CFG} 2>/dev/null | tr -d ':'`);
+  const release=releaseTest.stdout.trim()||"";
+  const expiryTest=await exec(`grep -oE 'Estimated Expiry:.*' ${CFG} 2>/dev/null | tr -d ':'`);
+  const expiry=expiryTest.stdout.trim()||"";
   $("#meta").textContent=has?[name,api,patch].filter(Boolean).join("  ·  "):"";
   $("#dates").textContent=has?[release,expiry].filter(Boolean).join("  ·  "):"";
 
@@ -378,7 +420,6 @@ async function refresh(){
     const fl=$("#flags");fl.innerHTML="";
     FLAGS.forEach(k=>{
       const v=map[k]?map[k].value:"";
-      // Show advanced custom spoofVendingFinger and spoofVendingSdk values as enabled
       const on=(k==="spoofVendingFinger"||k==="spoofVendingSdk")?(v!==""&&v!=="0"):(v==="1");
       const el=document.createElement("label");el.className="flag";
       el.innerHTML=`<span>${LABEL[k]}</span><span class="sw"><input type="checkbox" ${on?"checked":""}><i></i></span>`;
@@ -396,22 +437,23 @@ async function autoPif(mode){
   await refresh();
   $("#outBox").open=true;
   toast("Generating Canary fingerprint…");
-  const args=(mode==="random")?"":"-m";
-  log("\n# autopif4.sh "+args,"g");
+  const flag=(mode==="random")?"":"-m";
+  const argv=flag?[`${MOD}/autopif4.sh`,flag]:[`${MOD}/autopif4.sh`];
+  log("\n# autopif4.sh "+flag,"g");
   try{
-    const r=await execStream(`sh ${MOD}/autopif4.sh ${args}`,l=>log(l,/error|fail/i.test(l)?"e":(/warn/i.test(l)?"w":null)));
+    const r=await runStream("sh",argv,l=>log(l,/error|fail/i.test(l)?"e":(/warn/i.test(l)?"w":null)));
     log(r.errno===0?"✓ Canary fingerprint applied":"✗ exit "+r.errno,r.errno===0?"g":"e");
-  } catch(e){log(e.message,"e");}
+  }catch(e){log(e.message,"e");}
   await refresh();
   busy(false);
 }
 
-async function migrateCfg(args){
-  log("\n# migrate.sh "+args,"g");
+async function migrateCfg(flag){
+  log("\n# migrate.sh "+flag,"g");
+  const argv=flag?[`${MOD}/migrate.sh`,flag,CFG]:[`${MOD}/migrate.sh`,CFG];
   try{
-    const r=await exec(`sh ${MOD}/migrate.sh ${args} ${CFG} 2>&1`);
-    (r.stdout||"").replace(/\n$/,"").split("\n").forEach(l=>log(l,null));
-  } catch(e){log(e.message,"e");}
+    await runStream("sh",argv,l=>log(l,null));
+  }catch(e){log(e.message,"e");}
 }
 
 async function killPi(){
@@ -419,305 +461,312 @@ async function killPi(){
   try{
     const r=await exec(`sh ${MOD}/killpi.sh 2>&1`);
     (r.stdout||"").replace(/\n$/,"").split("\n").filter(Boolean).forEach(l=>log(l,null));
-  } catch(e){log(e.message,"e");}
+  }catch(e){log(e.message,"e");}
   log("✓ PI processes killed","g");
 }
 
 async function setMode(mode){
   try{
-    if(mode==="random"){await exec(`touch ${MARK_SKIPMATCH}`);log("Create skipmatchdevice", "m");}
-    else{await exec(`rm -f ${MARK_SKIPMATCH}`);log("Remove skipmatchdevice", "m");}
+    if(mode==="random"){await exec(`touch ${MARK_SKIPMATCH}`);log("Create skipmatchdevice","m");}
+    else{await exec(`rm -f ${MARK_SKIPMATCH}`);log("Remove skipmatchdevice","m");}
     await refresh();
-  } catch(e){log(e.message,"e");}
+  }catch(e){log(e.message,"e");}
 }
 
 async function setFlag(k,v){
   try{
     await exec(`sed -i "s;^[#[:space:]]*\\(${k}=\\).*;\\1${v};" ${CFG}`);
-    const status = (k === "verboseLogs") ? v : (v === "1" ? "on" : "off");
-    toast(`${LABEL[k] || k} ${status}`);
+    const status=(k==="verboseLogs")?v:(v==="1"?"on":"off");
+    toast(`${LABEL[k]||k} ${status}`);
     log(`Set ${k}=${v}`,"m");
     await killPi();
-  } catch(e){log(e.message,"e");}
+  }catch(e){log(e.message,"e");}
 }
 
-const shQ = s => "'" + String(s).replace(/'/g, "'\\''") + "'";
-let pickerDir = "/sdcard/Download";
+let pickerDir="/sdcard/Download";
 
-async function openFilePicker(dir) {
-  pickerDir = (dir || pickerDir || "/sdcard").replace(/\/+$/, "") || "/";
-  const modal = $("#pickerModal");
-  $("#pickerPath").textContent = pickerDir;
-  const list = $("#pickerList");
-  list.innerHTML = '<div class="hint" style="padding:8px">Loading…</div>';
+async function openFilePicker(dir){
+  pickerDir=(dir||pickerDir||"/sdcard").replace(/\/+$/,"")||"/";
+  const modal=$("#pickerModal");
+  $("#pickerPath").textContent=pickerDir;
+  const list=$("#pickerList");
+  list.innerHTML='<div class="hint" style="padding:8px">Loading…</div>';
   modal.classList.add("open");
-  document.body.style.overflow = "hidden";
-  try {
-    const r = await exec(`cd ${shQ(pickerDir)} 2>/dev/null && for f in *; do [ -e "$f" ] || continue; [ -d "$f" ] && printf 'D\\t%s\\n' "$f" || printf 'F\\t%s\\n' "$f"; done`);
-    const dirs = [], props = [], others = [];
-    (r.stdout || "").split("\n").filter(Boolean).forEach(line => {
-      const t = line[0], n = line.slice(2);
-      if (!n) return;
-      if (t === "D") dirs.push(n);
-      else if (/\.(prop|json|txt)$/i.test(n)) props.push(n);
+  document.body.style.overflow="hidden";
+  try{
+    const r=await exec(`cd ${shQ(pickerDir)} 2>/dev/null && for f in *; do [ -e "$f" ] || continue; [ -d "$f" ] && printf 'D\\t%s\\n' "$f" || printf 'F\\t%s\\n' "$f"; done`);
+    const dirs=[],props=[],others=[];
+    (r.stdout||"").split("\n").filter(Boolean).forEach(line=>{
+      const t=line[0],n=line.slice(2);
+      if(!n)return;
+      if(t==="D")dirs.push(n);
+      else if(/\.(prop|json|txt)$/i.test(n))props.push(n);
       else others.push(n);
     });
-    dirs.sort((a,b) => a.localeCompare(b));
-    props.sort((a,b) => a.localeCompare(b));
-    others.sort((a,b) => a.localeCompare(b));
-    list.innerHTML = "";
-    const join = (d, n) => (d === "/" ? "/" : d + "/") + n;
-    const addRow = (label, cls, fn) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "picker-item " + cls;
-      b.textContent = label;
-      b.onclick = fn;
+    dirs.sort((a,b)=>a.localeCompare(b));
+    props.sort((a,b)=>a.localeCompare(b));
+    others.sort((a,b)=>a.localeCompare(b));
+    list.innerHTML="";
+    const join=(d,n)=>(d==="/"?"/":d+"/")+n;
+    const addRow=(label,cls,fn)=>{
+      const b=document.createElement("button");
+      b.type="button";
+      b.className="picker-item "+cls;
+      b.textContent=label;
+      b.onclick=fn;
       list.appendChild(b);
     };
-    if (pickerDir !== "/") {
-      const parent = pickerDir.slice(0, pickerDir.lastIndexOf("/")) || "/";
-      addRow("↩ ..", "dir", () => openFilePicker(parent));
+    if(pickerDir!=="/"){
+      const parent=pickerDir.slice(0,pickerDir.lastIndexOf("/"))||"/";
+      addRow("↩ ..","dir",()=>openFilePicker(parent));
     }
-    dirs.forEach(n => addRow("📁 " + n, "dir", () => openFilePicker(join(pickerDir, n))));
-    props.forEach(n => addRow("📄 " + n, "prop", () => importLocalPath(join(pickerDir, n), n)));
-    others.forEach(n => addRow(n, "other", () => importLocalPath(join(pickerDir, n), n)));
-    if (!dirs.length && !props.length && !others.length) {
-      list.innerHTML = '<div class="hint" style="padding:8px">Empty folder.</div>';
+    dirs.forEach(n=>addRow("📁 "+n,"dir",()=>openFilePicker(join(pickerDir,n))));
+    props.forEach(n=>addRow("📄 "+n,"prop",()=>importLocalPath(join(pickerDir,n),n)));
+    others.forEach(n=>addRow(n,"other",()=>importLocalPath(join(pickerDir,n),n)));
+    if(!dirs.length&&!props.length&&!others.length){
+      list.innerHTML='<div class="hint" style="padding:8px">Empty folder.</div>';
     }
-  } catch(e) {
-    list.innerHTML = '<div class="hint" style="padding:8px">Failed to read folder.</div>';
-    log(e.message, "e");
+  }catch(e){
+    list.innerHTML='<div class="hint" style="padding:8px">Failed to read folder.</div>';
+    log(e.message,"e");
   }
 }
 
-function closeFilePicker() {
+function closeFilePicker(){
   $("#pickerModal").classList.remove("open");
-  document.body.style.overflow = "";
+  document.body.style.overflow="";
 }
 
-async function importLocalPath(path, name) {
+async function importLocalPath(path,name){
   closeFilePicker();
   busy(true);
   await refresh();
-  $("#outBox").open = true;
+  $("#outBox").open=true;
   toast("Reading fingerprint from file…");
-  try {
-    const r = await exec(`cp -f ${shQ(path)} ${CFG} 2>&1`);
-    if (r.errno !== 0) throw new Error(r.stdout || "Copy failed");
-    log(`Copied ${name} to ${CFG}`, "m");
-    await migrateCfg($("#migrateForce").checked ? "-p" : "");
+  try{
+    const r=await exec(`cp -f ${shQ(path)} ${CFG} 2>&1`);
+    if(r.errno!==0)throw new Error(r.stdout||"Copy failed");
+    log(`Copied ${name} to ${CFG}`,"m");
+    await migrateCfg($("#migrateForce").checked?"-p":"");
     await killPi();
-    log("✓ Local fingerprint applied", "g");
-  } catch(err) {
-    log(err.message, "e");
-  }
+    log("✓ Local fingerprint applied","g");
+  }catch(err){log(err.message,"e");}
   await refresh();
   busy(false);
 }
 
-async function submitCustomUrl() {
-  let url = $("#customPrintInput").value.trim();
-  if (!url || !url.startsWith("http")) {
+async function submitCustomUrl(){
+  let url=$("#customPrintInput").value.trim();
+  if(!url||!url.startsWith("http")){
     toast("Please enter a valid http/https URL.");
     return;
   }
-  // Auto-convert standard GitHub blob links to raw.githubusercontent links
-  if (url.includes("github.com") && url.includes("/blob/")) {
-    url = url.replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/");
+  if(url.includes("github.com")&&url.includes("/blob/")){
+    url=url.replace("github.com","raw.githubusercontent.com").replace("/blob/","/");
   }
-
   busy(true);
   await refresh();
-  $("#outBox").open = true;
+  $("#outBox").open=true;
   toast("Fetching fingerprint from URL…");
-  try {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    const text = await response.text();
-    // Base64 encode to safely pass file contents through the root shell
-    const b64 = btoa(unescape(encodeURIComponent(text)));
+  try{
+    const response=await fetch(url);
+    if(!response.ok)throw new Error(`HTTP ${response.status}`);
+    const text=await response.text();
+    const b64=btoa(unescape(encodeURIComponent(text)));
     await exec(`echo "${b64}" | base64 -d > ${CFG}`);
-    log(`Downloaded ${url} to ${CFG}`, "m");
+    log(`Downloaded ${url} to ${CFG}`,"m");
     await migrateCfg($("#migrateForce").checked?"-p":"");
     await killPi();
-    log(`✓ URL fingerprint applied`, "g");
-    $("#customPrintInput").value = "";
-  } catch(err){log(`✗ Download failed: ${err.message}`, "e");}
+    log("✓ URL fingerprint applied","g");
+    $("#customPrintInput").value="";
+  }catch(err){log(`✗ Download failed: ${err.message}`,"e");}
   await refresh();
   busy(false);
 }
 
-function showConfirm(msg) {
-  return new Promise(resolve => {
-    const modal = $("#confirmModal");
-    $("#confirmMsg").textContent = msg;
+function showConfirm(msg){
+  return new Promise(resolve=>{
+    const modal=$("#confirmModal");
+    $("#confirmMsg").textContent=msg;
     modal.classList.add("open");
-    document.body.style.overflow = "hidden";
-    const done = (ok) => {
+    document.body.style.overflow="hidden";
+    const done=ok=>{
       modal.classList.remove("open");
-      document.body.style.overflow = "";
-      $("#confirmYes").onclick = null;
-      $("#confirmNo").onclick = null;
+      document.body.style.overflow="";
+      $("#confirmYes").onclick=null;
+      $("#confirmNo").onclick=null;
       resolve(ok);
     };
-    $("#confirmYes").onclick = () => done(true);
-    $("#confirmNo").onclick = () => done(false);
+    $("#confirmYes").onclick=()=>done(true);
+    $("#confirmNo").onclick=()=>done(false);
   });
 }
 
-async function deletePropFile() {
-  if (!(await showConfirm("Delete custom.pif.prop?"))) return;
+async function deletePropFile(){
+  if(!(await showConfirm("Delete custom.pif.prop?")))return;
   busy(true);
-  $("#outBox").open = true;
-  try {
+  $("#outBox").open=true;
+  try{
     await exec(`rm -f ${CFG}`);
-    log(`Removed ${CFG}`, "m");
+    log(`Removed ${CFG}`,"m");
     await killPi();
     toast("Deleted custom.pif.prop");
-    log(`✓ custom.pif.prop deleted`, "g");
-  } catch(e) {
-    log(e.message, "e");
+    log("✓ custom.pif.prop deleted","g");
+  }catch(e){
+    log(e.message,"e");
     toast("Delete failed");
   }
   await refresh();
   busy(false);
 }
 
-async function savePifLog() {
+async function savePifLog(){
   busy(true);
   await refresh();
   $("#outBox").open=true;
   toast("Saving PIF Logcat to /sdcard…");
   log("\n# logcat -d | grep 'PIF/'","g");
   try{
-    await exec(`logcat -d | grep 'PIF/' >/sdcard/pif.log`);
+    await runStream("sh",["-c","logcat -d | grep 'PIF/' >/sdcard/pif.log"],l=>log(l,null));
     log("✓ Logcat saved to /sdcard/pif.log","g");
-  } catch(e){log(e.message,"e");}
+  }catch(e){log(e.message,"e");}
   busy(false);
 }
 
-function scrollToActiveLine() {
-  const ta = $("#propEditorArea");
-  if (!ta || document.activeElement !== ta) return;
-  const pos = ta.selectionStart || 0;
-  const lineIndex = ta.value.slice(0, pos).split("\n").length - 1;
-  const cs = getComputedStyle(ta);
-  const lineHeight = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) * 1.45);
-  const targetTop = lineIndex * lineHeight - (ta.clientHeight / 2) + (lineHeight / 2);
-  ta.scrollTop = Math.max(0, targetTop);
+function scrollToActiveLine(){
+  const ta=$("#propEditorArea");
+  if(!ta||document.activeElement!==ta)return;
+  const pos=ta.selectionStart||0;
+  const lineIndex=ta.value.slice(0,pos).split("\n").length-1;
+  const cs=getComputedStyle(ta);
+  const lineHeight=parseFloat(cs.lineHeight)||(parseFloat(cs.fontSize)*1.45);
+  const targetTop=lineIndex*lineHeight-(ta.clientHeight/2)+(lineHeight/2);
+  ta.scrollTop=Math.max(0,targetTop);
 }
 
-let editorBaseH = 0, editorBaseW = 0, editorKbdTimer = 0, editorKbdFallback = false, editorBtnDown = false;
+let editorBaseH=0,editorBaseW=0,editorKbdTimer=0,editorKbdFallback=false,editorBtnDown=false;
 
-function syncEditorViewport() {
-  const modal = $("#editorModal");
-  if (!modal.classList.contains("open")) return;
-  const vv = window.visualViewport;
-  const curW = vv ? vv.width : window.innerWidth;
-  const curH = vv ? vv.height : window.innerHeight;
-  if (Math.abs(curW - editorBaseW) > 50 || curH > editorBaseH) {
-    editorBaseW = curW;
-    editorBaseH = curH;
+function syncEditorViewport(){
+  const modal=$("#editorModal");
+  if(!modal.classList.contains("open"))return;
+  const vv=window.visualViewport;
+  const curW=vv?vv.width:window.innerWidth;
+  const curH=vv?vv.height:window.innerHeight;
+  if(Math.abs(curW-editorBaseW)>50||curH>editorBaseH){
+    editorBaseW=curW;
+    editorBaseH=curH;
   }
-  const hostResized = editorBaseH - curH > 100;
-  if (hostResized) {
+  const hostResized=editorBaseH-curH>100;
+  if(hostResized){
     clearTimeout(editorKbdTimer);
-    editorKbdFallback = false;
+    editorKbdFallback=false;
   }
-  const useFallback = editorKbdFallback && !hostResized;
-  const targetH = Math.round(editorBaseH * (curW > curH ? 0.45 : 0.65));
-  modal.style.top = (vv ? vv.offsetTop : 0) + "px";
-  modal.style.height = curH + "px";
-  modal.style.paddingBottom = useFallback ? Math.max(16, curH - targetH + 16) + "px" : "";
-  if (document.activeElement === $("#propEditorArea")) {
+  const useFallback=editorKbdFallback&&!hostResized;
+  const targetH=Math.round(editorBaseH*(curW>curH?0.45:0.65));
+  modal.style.top=(vv?vv.offsetTop:0)+"px";
+  modal.style.height=curH+"px";
+  modal.style.paddingBottom=useFallback?Math.max(16,curH-targetH+16)+"px":"";
+  if(document.activeElement===$("#propEditorArea")){
     requestAnimationFrame(scrollToActiveLine);
   }
 }
 
-$("#editorModal").addEventListener("pointerdown", e => {
-  if (e.target.closest("button")) editorBtnDown = true;
-}, true);
-window.addEventListener("pointerup", () => { editorBtnDown = false; }, true);
-window.addEventListener("pointercancel", () => { editorBtnDown = false; }, true);
+$("#editorModal").addEventListener("pointerdown",e=>{
+  if(e.target.closest("button"))editorBtnDown=true;
+},true);
+window.addEventListener("pointerup",()=>{editorBtnDown=false;},true);
+window.addEventListener("pointercancel",()=>{editorBtnDown=false;},true);
 
-$("#propEditorArea").addEventListener("focus", () => {
+$("#propEditorArea").addEventListener("focus",()=>{
   clearTimeout(editorKbdTimer);
-  editorKbdTimer = setTimeout(() => { editorKbdFallback = true; syncEditorViewport(); }, 300);
+  editorKbdTimer=setTimeout(()=>{editorKbdFallback=true;syncEditorViewport();},300);
 });
-$("#propEditorArea").addEventListener("blur", () => {
+$("#propEditorArea").addEventListener("blur",()=>{
   clearTimeout(editorKbdTimer);
-  editorKbdTimer = setTimeout(() => {
-    if (editorBtnDown || !$("#editorModal").classList.contains("open")) return;
-    editorKbdFallback = false;
+  editorKbdTimer=setTimeout(()=>{
+    if(editorBtnDown||!$("#editorModal").classList.contains("open"))return;
+    editorKbdFallback=false;
     syncEditorViewport();
-  }, 200);
+  },200);
 });
-if (window.visualViewport) {
-  window.visualViewport.addEventListener("resize", syncEditorViewport);
-  window.visualViewport.addEventListener("scroll", syncEditorViewport);
+if(window.visualViewport){
+  window.visualViewport.addEventListener("resize",syncEditorViewport);
+  window.visualViewport.addEventListener("scroll",syncEditorViewport);
 }
-window.addEventListener("resize", syncEditorViewport);
+window.addEventListener("resize",syncEditorViewport);
 
-async function openPropEditor() {
-  try {
-    const r = await exec(`cat ${CFG} 2>/dev/null`);
-    $("#propEditorArea").value = r.stdout || "";
-    const vv = window.visualViewport;
-    editorBaseW = vv ? vv.width : window.innerWidth;
-    editorBaseH = vv ? vv.height : window.innerHeight;
-    editorKbdFallback = false;
-    editorBtnDown = false;
+async function openPropEditor(){
+  try{
+    const r=await exec(`cat ${CFG} 2>/dev/null`);
+    $("#propEditorArea").value=r.stdout||"";
+    const vv=window.visualViewport;
+    editorBaseW=vv?vv.width:window.innerWidth;
+    editorBaseH=vv?vv.height:window.innerHeight;
+    editorKbdFallback=false;
+    editorBtnDown=false;
     $("#editorModal").classList.add("open");
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow="hidden";
     syncEditorViewport();
-  } catch(e) {
-    log(e.message, "e");
+  }catch(e){
+    log(e.message,"e");
     toast("Failed to open file");
   }
 }
 
-function closePropEditor() {
+function closePropEditor(){
   clearTimeout(editorKbdTimer);
-  editorKbdFallback = false;
-  editorBtnDown = false;
-  const modal = $("#editorModal");
+  editorKbdFallback=false;
+  editorBtnDown=false;
+  const modal=$("#editorModal");
   modal.classList.remove("open");
-  modal.style.top = "";
-  modal.style.height = "";
-  modal.style.paddingBottom = "";
-  document.body.style.overflow = "";
+  modal.style.top="";
+  modal.style.height="";
+  modal.style.paddingBottom="";
+  document.body.style.overflow="";
 }
 
-async function savePropEditor() {
-  let text = $("#propEditorArea").value;
-  // Ensure the text ends with a newline character
-  if (text && !text.endsWith("\n")) text += "\n";
+async function savePropEditor(){
+  let text=$("#propEditorArea").value;
+  if(text&&!text.endsWith("\n"))text+="\n";
   closePropEditor();
   busy(true);
-  $("#outBox").open = true;
-  try {
+  $("#outBox").open=true;
+  try{
     await exec(`[ -f ${CFG} ] && cp -f ${CFG} ${CFG}.bak`);
-    log(`Backed up ${CFG} to ${CFG}.bak`, "m");
-    const b64 = btoa(unescape(encodeURIComponent(text)));
+    log(`Backed up ${CFG} to ${CFG}.bak`,"m");
+    const b64=btoa(unescape(encodeURIComponent(text)));
     await exec(`echo "${b64}" | base64 -d > ${CFG}`);
-    log(`Saved manual edits to ${CFG}`, "m");
+    log(`Saved manual edits to ${CFG}`,"m");
     await killPi();
     toast("Saved custom.pif.prop");
-    log(`✓ custom.pif.prop updated`, "g");
-  } catch(e) {
-    log(e.message, "e");
+    log("✓ custom.pif.prop updated","g");
+  }catch(e){
+    log(e.message,"e");
     toast("Save failed");
   }
   await refresh();
   busy(false);
 }
 
+// Event wiring (module scope)
 $("#segMatch").onclick=()=>setMode("match");
 $("#segRandom").onclick=()=>setMode("random");
 $("#generate").onclick=async()=>{const rand=$("#segRandom").classList.contains("on");await autoPif(rand?"random":"match");};
 $("#killPi").onclick=async()=>{busy(true);await refresh();$("#outBox").open=true;await killPi();busy(false);};
 $("#refresh").onclick=refresh;
+$("#browseBtn").onclick=()=>openFilePicker();
+$("#applyUrlBtn").onclick=submitCustomUrl;
+$("#removePropBtn").onclick=deletePropFile;
+$("#manualEditBtn").onclick=openPropEditor;
+$("#saveLogBtn").onclick=savePifLog;
+$("#editorClose").onclick=closePropEditor;
+$("#editorCancel").onclick=closePropEditor;
+$("#editorSave").onclick=savePropEditor;
+$("#pickerClose").onclick=closeFilePicker;
+$("#pickerCancel").onclick=closeFilePicker;
+$("#pickerDownload").onclick=()=>openFilePicker("/sdcard/Download");
+$("#pickerSdcard").onclick=()=>openFilePicker("/sdcard");
+
 function setTermFs(fs){
   $("#outCard").classList.toggle("term-fs",fs);
   $("#termExpand").textContent=fs?"✕":"⤢";
@@ -730,48 +779,57 @@ function setTermFs(fs){
     });
   }else{term.style.top="";}
 }
-$("#termExpand").onclick=(e)=>{e.preventDefault();e.stopPropagation();setTermFs(!$("#outCard").classList.contains("term-fs"));};
+$("#termExpand").onclick=e=>{e.preventDefault();e.stopPropagation();setTermFs(!$("#outCard").classList.contains("term-fs"));};
 $("#outBox").addEventListener("toggle",()=>{if(!$("#outBox").open&&$("#outCard").classList.contains("term-fs"))setTermFs(false);});
-$("#verboseSelect").onchange = (e) => setFlag("verboseLogs", e.target.value);
+$("#verboseSelect").onchange=e=>setFlag("verboseLogs",e.target.value);
 
-$("#skipAddProp").onchange = async (e) => {
-  const on = e.target.checked;
-  await exec(on ? `touch ${MARK_SKIPADD}` : `rm -f ${MARK_SKIPADD}`);
-  log(on ? "Create skipaddprop" : "Remove skipaddprop", "m");
+$("#skipAddProp").onchange=async e=>{
+  const on=e.target.checked;
+  await exec(on?`touch ${MARK_SKIPADD}`:`rm -f ${MARK_SKIPADD}`);
+  log(on?"Create skipaddprop":"Remove skipaddprop","m");
+  toast("Reboot required to apply");
+};
+$("#skipDelProp").onchange=async e=>{
+  const on=e.target.checked;
+  await exec(on?`touch ${MARK_SKIPDEL}`:`rm -f ${MARK_SKIPDEL}`);
+  log(on?"Create skipdelprop":"Remove skipdelprop","m");
+  toast("Reboot required to apply");
+};
+$("#skipPersistProp").onchange=async e=>{
+  const on=e.target.checked;
+  await exec(on?`touch ${MARK_SKIPPERSIST}`:`rm -f ${MARK_SKIPPERSIST}`);
+  log(on?"Create skippersistprop":"Remove skippersistprop","m");
   toast("Reboot required to apply");
 };
 
-$("#skipDelProp").onchange = async (e) => {
-  const on = e.target.checked;
-  await exec(on ? `touch ${MARK_SKIPDEL}` : `rm -f ${MARK_SKIPDEL}`);
-  log(on ? "Create skipdelprop" : "Remove skipdelprop", "m");
-  toast("Reboot required to apply");
-};
-
-$("#skipPersistProp").onchange = async (e) => {
-  const on = e.target.checked;
-  await exec(on ? `touch ${MARK_SKIPPERSIST}` : `rm -f ${MARK_SKIPPERSIST}`);
-  log(on ? "Create skippersistprop" : "Remove skippersistprop", "m");
-  toast("Reboot required to apply");
-};
-
-// theme: system by default, manual override persisted
-function curTheme(){
-  const t=document.documentElement.getAttribute("data-theme");
-  if(t)return t;
+// theme: Monet/system by default; manual toggle overrides, tapping back to system restores Monet
+function sysTheme(){
   return (window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
+}
+function curTheme(){
+  return document.documentElement.getAttribute("data-theme")||sysTheme();
 }
 function applyTheme(t){
   const root=document.documentElement;
-  if(t==="light"||t==="dark")root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");
+  if(t==="light"||t==="dark")root.setAttribute("data-theme",t);
+  else root.removeAttribute("data-theme");
   $("#theme").textContent=curTheme()==="light"?"☀":"☾";
 }
-try{applyTheme(localStorage.getItem("pif-theme"));}catch(e){applyTheme(null);}
-$("#theme").onclick=()=>{const n=curTheme()==="light"?"dark":"light";try{localStorage.setItem("pif-theme",n);}catch(e){}applyTheme(n);};
+try{const saved=localStorage.getItem("pif-theme");if(saved===sysTheme()){localStorage.removeItem("pif-theme");applyTheme(null);}else applyTheme(saved);}catch(e){applyTheme(null);}
+$("#theme").onclick=()=>{
+  const next=curTheme()==="light"?"dark":"light";
+  const val=(next===sysTheme())?null:next;
+  try{if(val)localStorage.setItem("pif-theme",val);else localStorage.removeItem("pif-theme");}catch(e){}
+  applyTheme(val);
+};
 
 (async()=>{
-  try{const v=await exec(`grep '^version=' ${MOD}/module.prop | cut -d= -f2`);if(v.stdout.trim())$("#ver").textContent=v.stdout.trim()+" · Settings";}catch(e){}
+  if(isKsuWebui()){
+    try{const v=await exec(`grep '^version=' ${MOD}/module.prop | cut -d= -f2`);if(v.stdout.trim())$("#ver").textContent=v.stdout.trim()+" · Settings";}catch(e){}
+  }
   await refresh();
+  const cs=getComputedStyle(document.documentElement);
+  log(`Host: ${location.origin} | Monet --primary: ${cs.getPropertyValue("--primary").trim()||"none"} | Top inset: ${cs.getPropertyValue("--safe-area-inset-top").trim()||"none"} | Override: ${document.documentElement.getAttribute("data-theme")||"none"}`,"m");
 })();
 </script>
 </body>
