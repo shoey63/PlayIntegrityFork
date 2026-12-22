@@ -4,29 +4,62 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
 <meta name="color-scheme" content="dark light" />
+<link rel="stylesheet" type="text/css" href="/internal/insets.css" />
+<link rel="stylesheet" type="text/css" href="/internal/colors.css" />
 <title>Play Integrity Fork</title>
 <style>
   :root{
-    --bg:#000; --surface:#111114; --surface2:#1a1a20; --line:#26262e;
-    --text:#eaeaef; --muted:#9a9aa6; --accent:#4d9fff; --accent-soft:#7cc4ff;
-    --ok:#39d98a; --warn:#ffcc66; --err:#ff6b6b; --r:16px;
+    --top-inset:var(--window-inset-top,var(--safe-area-inset-top,env(safe-area-inset-top,0px)));
+    --bottom-inset:var(--window-inset-bottom,var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)));
+    --left-inset:var(--window-inset-left,var(--safe-area-inset-left,env(safe-area-inset-left,0px)));
+    --right-inset:var(--window-inset-right,var(--safe-area-inset-right,env(safe-area-inset-right,0px)));
+
+    /* Monet Material 3 tokens with dark fallbacks */
+    --bg:var(--background,#000);
+    --ui-surface:var(--surfaceContainer,#111114);
+    --surface2:var(--surfaceContainerHigh,#1a1a20);
+    --line:var(--outlineVariant,#26262e);
+    --text:var(--onSurface,var(--onBackground,#eaeaef));
+    --muted:var(--onSurfaceVariant,#9a9aa6);
+    --accent:var(--primary,#4d9fff);
+    --on-accent:var(--onPrimary,#03121f);
+    --accent-soft:var(--primary,#7cc4ff);
+    --ok:#39d98a; --warn:#ffcc66; --err:var(--error,#ff6b6b); --r:16px;
   }
 
-  /* system light, unless the user forced dark */
+  /* system light fallbacks (Monet still takes precedence if provided) */
   @media (prefers-color-scheme:light){
-    :root:not([data-theme="dark"]){ --bg:#f5f5f8; --surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
-      --text:#16161a; --muted:#65656f; --accent:#0a6cff; --accent-soft:#0a6cff; }
+    :root:not([data-theme]){
+      --bg:var(--background,#f5f5f8);
+      --ui-surface:var(--surfaceContainer,#fff);
+      --surface2:var(--surfaceContainerHigh,#eeeef2);
+      --line:var(--outlineVariant,#e3e3ea);
+      --text:var(--onSurface,var(--onBackground,#16161a));
+      --muted:var(--onSurfaceVariant,#65656f);
+      --accent:var(--primary,#0a6cff);
+      --on-accent:var(--onPrimary,#fff);
+      --accent-soft:var(--primary,#0a6cff);
+      --ok:#1b8a5a; --warn:#b4690e; --err:var(--error,#c62828);
+    }
   }
 
-  /* manual override */
-  :root[data-theme="light"]{ --bg:#f5f5f8; --surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
-    --text:#16161a; --muted:#65656f; --accent:#0a6cff; --accent-soft:#0a6cff; }
+  /* manual overrides (bypass Monet tokens) */
+  :root[data-theme="dark"]{
+    --bg:#000; --ui-surface:#111114; --surface2:#1a1a20; --line:#26262e;
+    --text:#eaeaef; --muted:#9a9aa6; --accent:#4d9fff; --on-accent:#03121f;
+    --accent-soft:#7cc4ff; --ok:#39d98a; --warn:#ffcc66; --err:#ff6b6b;
+  }
+  :root[data-theme="light"]{
+    --bg:#f5f5f8; --ui-surface:#fff; --surface2:#eeeef2; --line:#e3e3ea;
+    --text:#16161a; --muted:#65656f; --accent:#0a6cff; --on-accent:#fff;
+    --accent-soft:#0a6cff; --ok:#1b8a5a; --warn:#b4690e; --err:#c62828;
+  }
   *{box-sizing:border-box}
   html,body{margin:0}
   body{
     background:var(--bg); color:var(--text);
     font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif; line-height:1.45;
-    padding:max(env(safe-area-inset-top),14px) 16px calc(env(safe-area-inset-bottom) + 24px);
+    padding:calc(var(--top-inset) + 14px) calc(var(--right-inset) + 16px) calc(var(--bottom-inset) + 24px) calc(var(--left-inset) + 16px);
     -webkit-tap-highlight-color:transparent;
   }
   .wrap{max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
@@ -38,7 +71,7 @@
   .ic{background:none;border:none;color:var(--muted);font-size:1.35rem;cursor:pointer;padding:6px;border-radius:10px}
   .ic:active{background:var(--surface2)}
 
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .card{background:var(--ui-surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 
   /* status */
   .stat-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -54,14 +87,14 @@
   .seg{display:flex;background:var(--surface2);border-radius:12px;padding:4px;gap:4px}
   .seg button{flex:1;border:none;background:none;color:var(--muted);font-size:.9rem;font-weight:600;
     padding:11px;border-radius:9px;cursor:pointer;transition:.15s}
-  .seg button.on{background:var(--accent);color:#03121f}
+  .seg button.on{background:var(--accent);color:var(--on-accent)}
   .seg button:active{transform:scale(.98)}
   .hint{font-size:.75rem;color:var(--muted);margin:10px 2px 0}
   .util{display:flex;gap:10px;margin-top:14px}
   .util button{flex:1;background:var(--surface2);border:1px solid var(--line);color:var(--text);
     font-size:.84rem;font-weight:600;padding:10px;border-radius:11px;cursor:pointer}
   .util button:active{transform:scale(.98)}
-  .util button.primary{background:var(--accent);color:#03121f;border-color:var(--accent)}
+  .util button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
   button:disabled,select:disabled,input:disabled,input:disabled+i{opacity:.5;pointer-events:none}
 
   /* import */
@@ -86,9 +119,9 @@
   .sw{position:relative;width:46px;height:27px;flex:0 0 auto;cursor:pointer}
   .sw input{display:none}
   .sw i{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
-  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:.2s}
+  .sw i::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--muted);transition:.2s}
   .sw input:checked + i{background:var(--accent)}
-  .sw input:checked + i::after{transform:translateX(19px)}
+  .sw input:checked + i::after{background:var(--on-accent);transform:translateX(19px)}
   .border-top{border-top:1px solid var(--line)}
   #verboseSelect{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;outline:none}
 
@@ -101,22 +134,22 @@
   #termExpand{display:none;background:none;border:none;color:var(--muted);font-size:1rem;line-height:1;cursor:pointer;padding:2px 6px;margin-right:4px;border-radius:8px}
   #termExpand:active{background:var(--surface2)}
   #outBox[open] #termExpand{display:inline-block}
-  #outCard.term-fs{position:fixed;inset:0;z-index:90;border-radius:0;border:none;padding:max(env(safe-area-inset-top),14px) 16px max(env(safe-area-inset-bottom),16px)}
-  #outCard.term-fs #term{position:fixed;top:calc(max(env(safe-area-inset-top),14px) + 42px);left:16px;right:16px;bottom:max(env(safe-area-inset-bottom),16px);margin:0;max-height:none;overflow:auto;overscroll-behavior:contain;touch-action:auto;user-select:text;z-index:91}
+  #outCard.term-fs{position:fixed;inset:0;z-index:90;border-radius:0;border:none;padding:calc(var(--top-inset) + 14px) calc(var(--right-inset) + 16px) max(var(--bottom-inset),16px) calc(var(--left-inset) + 16px)}
+  #outCard.term-fs #term{position:fixed;top:calc(var(--top-inset) + 56px);left:calc(var(--left-inset) + 16px);right:calc(var(--right-inset) + 16px);bottom:max(var(--bottom-inset),16px);margin:0;max-height:none;overflow:auto;overscroll-behavior:contain;touch-action:auto;user-select:text;z-index:91}
   #outCard.term-fs .chev{display:none}
   .spin{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;
     border-radius:50%;animation:sp .7s linear infinite;vertical-align:-1px;margin-left:6px}
   @keyframes sp{to{transform:rotate(360deg)}}
 
   /* modal editor */
-  .modal-backdrop{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;background:rgba(0,0,0,.75);display:none;align-items:stretch;justify-content:center;padding:max(env(safe-area-inset-top),14px) 16px max(env(safe-area-inset-bottom),16px);z-index:100;overscroll-behavior:contain;touch-action:auto}
+  .modal-backdrop{position:fixed;top:0;left:0;right:0;height:100%;height:100dvh;background:rgba(0,0,0,.75);display:none;align-items:stretch;justify-content:center;padding:calc(var(--top-inset) + 14px) calc(var(--right-inset) + 16px) max(var(--bottom-inset),16px) calc(var(--left-inset) + 16px);z-index:100;overscroll-behavior:contain;touch-action:auto}
   .modal-backdrop.open{display:flex}
-  .modal-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:600px;height:100%;max-height:100%;display:flex;flex-direction:column;padding:14px;touch-action:auto}
+  .modal-card{background:var(--ui-surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:600px;height:100%;max-height:100%;display:flex;flex-direction:column;padding:14px;touch-action:auto}
   .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
   .modal-head .lbl{font-size:.78rem;font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;color:var(--text)}
   .modal-area{user-select:text;flex:1;min-height:0;width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:11px;padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;line-height:1.45;resize:none;outline:none;white-space:pre;overflow:auto;overscroll-behavior:contain}
   #confirmModal{align-items:center}
-  .confirm-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:340px;padding:16px;touch-action:auto}
+  .confirm-card{background:var(--ui-surface);border:1px solid var(--line);border-radius:var(--r);width:100%;max-width:340px;padding:16px;touch-action:auto}
   .confirm-msg{font-size:.92rem;color:var(--text);margin-bottom:14px}
 </style>
 </head>
@@ -664,19 +697,20 @@ $("#skipPersistProp").onchange = async (e) => {
   toast("Reboot required to apply");
 };
 
-// theme: system by default, manual override persisted
-function curTheme(){
-  const t=document.documentElement.getAttribute("data-theme");
-  if(t)return t;
+// theme: Monet/system by default, manual override persisted; toggling back to system restores Monet
+function sysTheme(){
   return (window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)?"light":"dark";
+}
+function curTheme(){
+  return document.documentElement.getAttribute("data-theme")||sysTheme();
 }
 function applyTheme(t){
   const root=document.documentElement;
   if(t==="light"||t==="dark")root.setAttribute("data-theme",t);else root.removeAttribute("data-theme");
   $("#theme").textContent=curTheme()==="light"?"☀":"☾";
 }
-try{applyTheme(localStorage.getItem("pif-theme"));}catch(e){applyTheme(null);}
-$("#theme").onclick=()=>{const n=curTheme()==="light"?"dark":"light";try{localStorage.setItem("pif-theme",n);}catch(e){}applyTheme(n);};
+try{const saved=localStorage.getItem("pif-theme");if(saved===sysTheme()){localStorage.removeItem("pif-theme");applyTheme(null);}else applyTheme(saved);}catch(e){applyTheme(null);}
+$("#theme").onclick=()=>{const n=curTheme()==="light"?"dark":"light";const v=(n===sysTheme())?null:n;try{if(v)localStorage.setItem("pif-theme",v);else localStorage.removeItem("pif-theme");}catch(e){}applyTheme(v);};
 
 (async()=>{
   try{const v=await exec(`grep '^version=' ${MOD}/module.prop | cut -d= -f2`);if(v.stdout.trim())$("#ver").textContent=v.stdout.trim()+" · Settings";}catch(e){}
